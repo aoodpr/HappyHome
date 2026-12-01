@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { JOTUN, paintTint } from '../data/colours.js';
+import { PHOTO } from './textures.js';
 
-const RENDER_BASE = 0xe8dcc6; // base tint baked into T.render
+const RENDER_BASE = PHOTO.render.mean; // photo render map is neutral grey, normalised
+/** Material colour that turns a photo map with average `mean` into the target colour `hex`. */
+const tintTo = (hex, mean) => { const a = new THREE.Color(hex), b = new THREE.Color(mean); return new THREE.Color(a.r / b.r, a.g / b.g, a.b / b.b); };
 
 /**
  * Warm the indirect (sky probe + hemisphere) light on a paint material. Light that reaches a
@@ -22,28 +25,30 @@ export function warmBounce(mat, rgb) {
 export function createMaterials(T) {
   const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...opts });
   const tex = (t, opts = {}) => std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), ...opts });
+  // photo sets also carry a roughness map (material roughness then scales it)
+  const ptex = (t, opts = {}) => std({ map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap, normalScale: new THREE.Vector2(1, 1), ...opts });
 
   const M = {
-    concrete: tex(T.concrete, { color: 0xd8d6d0, roughness: 0.9 }),
-    blinding: tex(T.concrete, { color: 0xa8a59e, roughness: 0.95 }),
-    blocks: tex(T.blocks, { roughness: 0.95 }),
+    concrete: ptex(T.concrete, { color: 0xc8c4bc, roughness: 1 }),
+    blinding: ptex(T.concrete, { color: 0x9a968e, roughness: 1 }),
+    blocks: ptex(T.blocks, { color: tintTo(0x9a958c, PHOTO.blocks.mean), roughness: 1 }),
     plaster: tex(T.plaster, { roughness: 0.92, emissive: 0x2a2116 }),
     render: tex(T.render, { roughness: 0.9 }),
     paint: tex(T.paint, { roughness: 0.8 }),
     stone: tex(T.stone, { roughness: 0.7, normalScale: new THREE.Vector2(1, 1) }),
-    texturePaint: tex(T.render, { color: paintTint(JOTUN.exterior, RENDER_BASE), roughness: 0.85, normalScale: new THREE.Vector2(1.2, 1.2) }), // Jotun 1964 Sadaf
-    trimStone: tex(T.render, { color: paintTint(JOTUN.trim, RENDER_BASE), roughness: 0.75, normalScale: new THREE.Vector2(0.5, 0.5) }), // Jotun 0568 Woodsmoke
+    texturePaint: ptex(T.render, { color: paintTint(JOTUN.exterior, RENDER_BASE), roughness: 1, normalScale: new THREE.Vector2(0.7, 0.7) }), // Jotun 1964 Sadaf
+    trimStone: ptex(T.render, { color: paintTint(JOTUN.trim, RENDER_BASE), roughness: 0.9, normalScale: new THREE.Vector2(0.35, 0.35) }), // Jotun 0568 Woodsmoke
     blindBox: std({ color: 0x6d6a66, roughness: 0.7 }),
     marble: tex(T.marble, { roughness: 0.18, metalness: 0.0 }),
     porcelain: tex(T.porcelain, { roughness: 0.3 }),
     wood: tex(T.wood, { roughness: 0.45 }),
-    soil: tex(T.soil, { roughness: 1 }),
-    soilDark: tex(T.soil, { color: 0xb59a80, roughness: 1 }),
-    sand: tex(T.sand, { roughness: 1 }),
-    gravel: tex(T.gravel, { roughness: 1 }),
+    soil: ptex(T.soil, { roughness: 1 }),
+    soilDark: ptex(T.soil, { color: 0xb59a80, roughness: 1 }),
+    sand: ptex(T.sand, { color: tintTo(0xc9b38f, PHOTO.sand.mean), roughness: 1 }),
+    gravel: ptex(T.gravel, { roughness: 1 }),
     grass: tex(T.grass, { roughness: 1 }),
-    pavers: tex(T.pavers, { roughness: 0.85, color: 0xa9a7a2 }), // grey cobble / pavers (final renders)
-    asphalt: tex(T.asphalt, { roughness: 0.95 }),
+    pavers: ptex(T.pavers, { roughness: 1, color: tintTo(0xa7a5a0, PHOTO.pavers.mean) }), // grey pavers (final renders)
+    asphalt: ptex(T.asphalt, { roughness: 1 }),
     plywood: tex(T.plywood, { roughness: 0.8 }),
     rebar: std({ map: T.rebar.map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.4 }),
     rebarSolid: std({ color: 0x6a4a3a, roughness: 0.55, metalness: 0.6 }),
@@ -57,13 +62,13 @@ export function createMaterials(T) {
       color: 0xa9c9d8, roughness: 0.04, metalness: 0.0, transmission: 0, transparent: true, opacity: 0.32,
       envMapIntensity: 1.6, reflectivity: 0.6, side: THREE.DoubleSide, depthWrite: false,
     }),
-    doorWood: tex(T.wood, { color: 0x8a5a35, roughness: 0.4 }),
+    doorWood: ptex(T.walnut, { color: tintTo(0x6a4c38, PHOTO.walnut.mean), roughness: 0.75 }),
     doorWhite: std({ color: 0xf1ede6, roughness: 0.5 }),
     // aluminium door with a wood-grain powder coat (main entrance): wood look, satin sheen
     // entrance door + gate: dark wood-grain aluminium (owner's Instagram reference)
-    woodAlu: tex(T.wood, { color: 0x4a3c33, roughness: 0.42, metalness: 0.1, normalScale: new THREE.Vector2(0.3, 0.3) }),
+    woodAlu: ptex(T.walnut, { color: tintTo(0x4a3c33, PHOTO.walnut.mean), roughness: 0.6, metalness: 0.1, normalScale: new THREE.Vector2(0.3, 0.3) }),
     // interior doors: dark walnut — casing, frame and the flush panel above the door
-    doorVeneer: tex(T.wood, { color: 0x655447, roughness: 0.48, normalScale: new THREE.Vector2(0.35, 0.35) }),
+    doorVeneer: ptex(T.walnut, { color: tintTo(0x655447, PHOTO.walnut.mean), roughness: 0.75, normalScale: new THREE.Vector2(0.5, 0.5) }),
     shutter: tex(T.slats, { color: 0xc9ccd0, roughness: 0.4, metalness: 0.6 }),
     white: std({ color: 0xf5f3ef, roughness: 0.9 }),
     // slight self-illumination stands in for bounced daylight inside rooms
@@ -108,8 +113,8 @@ export function createMaterials(T) {
     greyMarble: tex(T.greyMarble, { roughness: 0.16, color: 0xfff6ea }),
     neroMarble: tex(T.neroMarble, { roughness: 0.14 }),
     creamMarble: tex(T.creamMarble, { roughness: 0.16, emissive: 0x1a1510 }),
-    lightOak: tex(T.wood, { color: 0xf5dcb8, roughness: 0.45, emissive: 0x15100a }),
-    walnut: tex(T.wood, { color: 0x7a5a42, roughness: 0.5 }),
+    lightOak: ptex(T.oak, { color: tintTo(0xb08a62, PHOTO.oak.mean), roughness: 0.8 }),
+    walnut: ptex(T.walnut, { color: tintTo(0x6e5240, PHOTO.walnut.mean), roughness: 0.8 }),
     greige: tex(T.paint, { color: 0xe5dccd, roughness: 0.85 }),
     linenPanel: tex(T.plaster, { color: 0xe2d6c4, roughness: 0.95, normalScale: new THREE.Vector2(1.4, 1.4) }),
     navyPanel: tex(T.plaster, { color: 0x2f3a4f, roughness: 0.9 }),
@@ -119,9 +124,9 @@ export function createMaterials(T) {
 
   // Real-world texture repeat size (m) used when generating UVs.
   const tiles = {
-    concrete: 2, blinding: 2, blocks: 1.2, plaster: 2, render: 2, paint: 2, stone: 2.4, texturePaint: 2, trimStone: 2,
-    marble: 1.2, porcelain: 1.2, wood: 1.8, soil: 4, soilDark: 4, sand: 3, gravel: 1.5, grass: 3, pavers: 1.2,
-    asphalt: 4, plywood: 2.44, wallTile: 1.2, travertine: 1.2, travertineFloor: 1.2, greyMarble: 1.2, neroMarble: 1.2, creamMarble: 1.2, lightOak: 1.8, walnut: 1.8, greige: 2, linenPanel: 2, navyPanel: 2, rebar: 1.2, doorWood: 1.8, woodAlu: 1.6, doorVeneer: 1.6, shutter: 1, gypsum: 2, coolRoof: 2,
+    concrete: 2.5, blinding: 2.5, blocks: 2, plaster: 2.5, render: 2.5, paint: 2, stone: 2.4, texturePaint: 2, trimStone: 2,
+    marble: 1.2, porcelain: 1.2, wood: 1.8, soil: 3, soilDark: 3, sand: 3, gravel: 1.5, grass: 3, pavers: 2,
+    asphalt: 4, plywood: 2.44, wallTile: 1.2, travertine: 1.2, travertineFloor: 1.2, greyMarble: 1.2, neroMarble: 1.2, creamMarble: 1.2, lightOak: 2, walnut: 1.6, greige: 2, linenPanel: 2, navyPanel: 2, rebar: 1.2, doorWood: 1.6, woodAlu: 1.6, doorVeneer: 1.6, shutter: 1, gypsum: 2, coolRoof: 2,
   };
   for (const [k, v] of Object.entries(tiles)) M[k].userData.tile = v;
   M.fluted = flutedWalnut(T.wood.map);

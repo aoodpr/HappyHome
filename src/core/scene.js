@@ -6,6 +6,22 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { N8AOPass } from 'n8ao';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+/**
+ * Real sky HDRIs (Poly Haven, CC0): kloofendal partly-cloudy (day) / qwantani dusk 2 "puresky". `u` and `elev` locate the
+ * sun in the panorama (measured offline) so the shadow-casting light matches the sky exactly.
+ */
+const HDRI = {
+  day: { file: './hdri/day.hdr', u: 0.5950, elev: 47.9, az: 62, fog: 0xc3cddb }, // kloofendal 48d partly cloudy
+  dusk: { file: './hdri/dusk.hdr', u: 0.6086, elev: 10.5, az: -150, fog: 0x4a4250 }, // glow behind the house
+};
+// the panorama is turned about Y so its sun sits at `az` (deg from +x towards +z, i.e. the street side)
+const hdriTurn = (h) => THREE.MathUtils.degToRad(h.az) - (h.u - 0.5) * Math.PI * 2;
+const sunFromHdri = (h, v) => {
+  const az = THREE.MathUtils.degToRad(h.az), el = THREE.MathUtils.degToRad(h.elev);
+  return v.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+};
 
 /** Quality presets: desktop defaults to high, touch devices (iPad) to medium. */
 export const QUALITY = {
@@ -55,15 +71,50 @@ export class Stage3D {
     this.sky = sky;
     this.scene.add(sky);
 
-    // Late-morning sun, coming over the front-right of the villa.
-    this.sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(48), THREE.MathUtils.degToRad(35));
+    // Late-morning sun, coming over the front-right of the villa (where the HDRI has it).
+    this.sunDir = sunFromHdri(HDRI.day, new THREE.Vector3());
     u.sunPosition.value.copy(this.sunDir);
 
     this.timeOfDay = 'day';
     this._buildEnv();
     this.scene.environmentIntensity = 0.75;
 
-    this.scene.fog = new THREE.Fog(0xcfd8de, 120, 520);
+    this.scene.fog = new THREE.Fog(HDRI.day.fog, 120, 520);
+    this._hdri = {};
+    this._useHdri('day');
+  }
+
+  /** Load (once) and apply the HDRI for a time of day: background sky + image-based lighting. */
+  _useHdri(mode) {
+    const apply = () => {
+      if (this.timeOfDay !== mode) return;
+      const h = this._hdri[mode];
+      this.scene.background = h.tex;
+      const turn = -hdriTurn(HDRI[mode]);
+      this.scene.backgroundRotation.set(0, turn, 0);
+      this.scene.environmentRotation.set(0, turn, 0);
+      this.scene.backgroundIntensity = mode === 'dusk' ? 0.38 : 2.6;
+      this.scene.environment = h.env;
+      this.scene.environmentIntensity = mode === 'dusk' ? 0.4 : 1.15;
+      this.hemi.intensity = mode === 'dusk' ? 0.12 : 0.3;
+      this.sky.visible = false;
+    };
+    if (this._hdri[mode]) return apply();
+    new RGBELoader().setDataType(THREE.FloatType).load(HDRI[mode].file, (tex) => {
+      // the sun is carried by the shadow-casting directional light: clamp it out of the
+      // environment so it isn't counted twice (keeps the sky glow)
+      const d = tex.image.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const m = Math.max(d[i], d[i + 1], d[i + 2]);
+        if (m > 24) { const k = 24 / m; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
+      }
+      tex.needsUpdate = true;
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      this._hdri[mode] = { tex, env: pmrem.fromEquirectangular(tex).texture };
+      pmrem.dispose();
+      apply();
+    }, undefined, () => console.warn('HDRI failed, keeping the procedural sky', mode));
   }
 
   /** Image-based lighting generated from the sky itself (re-run when the sun moves). */
@@ -89,19 +140,23 @@ export class Stage3D {
     this.timeOfDay = mode;
     const dusk = mode === 'dusk';
     const u = this.sky.material.uniforms;
-    this.sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(dusk ? 86 : 48), THREE.MathUtils.degToRad(dusk ? 235 : 35));
+    sunFromHdri(HDRI[mode], this.sunDir);
+    this.sun.position.copy(this.sunDir).multiplyScalar(60);
     u.sunPosition.value.copy(this.sunDir);
     u.turbidity.value = dusk ? 9 : 6;
     u.rayleigh.value = dusk ? 3.2 : 1.6;
     this.sun.color.setHex(dusk ? 0xff9752 : 0xfff1dc);
-    this.sun.intensity = dusk ? 1.6 : 3.2;
+    this.sun.intensity = dusk ? 0.7 : 3.2;
     this.hemi.color.setHex(dusk ? 0x7486b0 : 0xdfe9f5);
     this.hemi.groundColor.setHex(dusk ? 0x3b3129 : 0xc9c0b2);
     this.hemi.intensity = dusk ? 0.22 : 0.6;
+    this.sky.visible = true;
+    this.scene.background = null;
     this._buildEnv(dusk ? 0x2a2622 : 0xa9a49b);
+    this._useHdri(mode);
     this.scene.environmentIntensity = dusk ? 0.35 : 0.75;
-    this.renderer.toneMappingExposure = dusk ? 0.95 : 0.62;
-    this.scene.fog.color.setHex(dusk ? 0x5c5866 : 0xcfd8de);
+    this.renderer.toneMappingExposure = dusk ? 0.8 : 0.62;
+    this.scene.fog.color.setHex(HDRI[mode].fog);
     this._buildComposer();
   }
 
@@ -156,7 +211,7 @@ export class Stage3D {
     const dusk = this.timeOfDay === 'dusk';
     if (q.bloom || (dusk && q.pixelRatio > 1)) {
       // subtle glow on lamps / LEDs only (high threshold), stronger at dusk
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), dusk ? 0.55 : 0.18, 0.45, dusk ? 0.9 : 1.05));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), dusk ? 0.45 : 0.18, 0.45, dusk ? 1.0 : 1.05));
     }
     composer.addPass(new OutputPass());
     if (q.smaa) composer.addPass(new SMAAPass(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio()));

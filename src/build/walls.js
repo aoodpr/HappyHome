@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { JOTUN, paintTint, ROOMS_PAINT } from '../data/colours.js';
 import { FLOORS, LEVEL, SLAB_T, SLAB_RF, SLAB_UR, WALLS_RF, SLAB_FF, GF_ENCLOSED, ROOMS, STAIR_WINDOWS } from '../data/building.js';
 import { pourMaterial, warmBounce } from '../core/materials.js';
+import { PHOTO } from '../core/textures.js';
 import { box, inPoly, rectBox, toScene } from './helpers.js';
 import { stagger } from '../core/timeline.js';
 
@@ -17,8 +18,8 @@ export function buildWalls(ctx) {
   const plasterMat = ctx.plasterMat;
   const skirtingMat = new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.4 });
   // Jotun schedule: 1931 Cashew (−30 %) for the house, 8181 Pastel Mint (−30 %) for the first-floor bedrooms
-  const PLASTER_BASE = 0xe6e1d7; // base tint baked into T.plaster
-  const PAINT_BASE = 0xf4efe6; // finer, more even texture once painted (T.paint)
+  const PLASTER_BASE = PHOTO.plaster.mean; // photo plaster map, normalised neutral grey
+  const PAINT_BASE = PHOTO.plaster.mean;
   const plasterCol = new THREE.Color(0xd9d4ca), paintCol = paintTint(JOTUN.interior, PLASTER_BASE);
   const paintColFinal = paintTint(JOTUN.interior, PAINT_BASE);
   const rawMap = plasterMat.map, paintMap = M.paint.map;

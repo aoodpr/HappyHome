@@ -576,3 +576,24 @@ on-screen approximations; a physical sample is the reference.
 - **Door swing:** every room door opens into the room (office, majlis, bedrooms); bathroom doors open into the bathroom.
   - Priority: bath > rooms > dress / store / laundry > wash lobby > hall / stair / lobby.
   - The office door used to swing out into the wash lobby.
+
+## 2026-12-01
+
+#### 31. Realism pass 2: photo-scanned textures and real sky HDRIs
+- **Plugin / skill search:** nothing in the catalog improves rendering realism. The one three.js plugin is a debugger. So I used Poly Haven's CC0 photo-scanned assets directly.
+- **Network:** this needed a new personal environment, **HappyHome**, which allows `dl.polyhaven.org` and `api.polyhaven.com`. The owner's Default environment is unchanged.
+- **Textures** (`public/textures`, 1024 px, colour + normal + roughness):
+  - Sets: exterior render, plaster, concrete, blockwork, oak floor, walnut veneer, pavers, asphalt, sand, soil, gravel.
+  - Render and plaster were high-pass filtered, low-contrast and normalised to neutral grey, so new Jotun paint stays clean. The Jotun tints are exact, compensated by `PHOTO[...].mean`.
+  - Pavers were desaturated to grey.
+  - Kept procedural: grass, the veined marbles, travertine and the stone cladding. The candidate photos didn't match the design.
+- **Sky:** real HDRIs are the background and the image-based lighting.
+  - Day: Kloofendal 48d partly cloudy. Dusk: Qwantani dusk 2.
+  - The sun was measured in each panorama, and the panorama turned so the sun lights the street façade; the shadow-casting light is aligned to it.
+  - The sun is clamped out of the environment so it isn't counted twice. The procedural sky stays as a fallback until the HDRI loads.
+  - Exposure, fill and bloom retuned. At dusk the sunset glow sits behind the house.
+- **Checks:**
+  - Console sweep: no errors.
+  - High preset ready in ~3 s.
+  - Exterior and interior renders, day and dusk.
+- **Size:** about 17 MB of assets added to the Pages site.

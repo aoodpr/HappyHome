@@ -356,6 +356,27 @@ export const TILE = {
   porcelain: 1.2,
 };
 
+/**
+ * Photo-scanned CC0 PBR sets from Poly Haven (public/textures, 1024 px): colour, OpenGL normal, roughness.
+ * `mean` is each colour map's average (sRGB) so tinted materials can compensate for it.
+ */
+export const PHOTO = {
+  render: { mean: 0xe0e0e0 }, plaster: { mean: 0xe0e0e0 }, concrete: { mean: 0x776e5a }, blocks: { mean: 0x453d32 },
+  sand: { mean: 0x81725b }, soil: { mean: 0x837969 }, gravel: { mean: 0xa28564 }, asphalt: { mean: 0x5a5954 },
+  pavers: { mean: 0x6a6a6a }, oak: { mean: 0x7f5f42 }, walnut: { mean: 0x726e69 },
+};
+function photoSet(name, anisotropy) {
+  const L = new THREE.TextureLoader();
+  const ld = (s, srgb) => {
+    const t = L.load(`./textures/${name}_${s}.jpg`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = anisotropy;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: ld('diff', true), normalMap: ld('nor', false), roughnessMap: ld('rough', false), photo: true };
+}
+
 export function createTextures(renderer, quality = 'high') {
   const N = quality === 'low' ? 256 : 512;
   // close-up interior / façade finishes get 1024 px on desktop 'high'; the rest stays 512 to keep start-up fast
@@ -381,6 +402,12 @@ export function createTextures(renderer, quality = 'high') {
   T.rebar = rebarGrid(N);
   T.slats = toTextures(slats(256), an);
   T.wallTiles = toTextures(wallTiles(N), an);
+  // replace the procedural surfaces with the photo-scanned sets (realism pass 2)
+  for (const k of ['render', 'concrete', 'blocks', 'sand', 'soil', 'gravel', 'asphalt', 'pavers']) T[k] = photoSet(k, an);
+  T.plaster = photoSet('plaster', an);
+  T.paint = T.plaster;
+  T.oak = photoSet('oak', an);
+  T.walnut = photoSet('walnut', an);
   T.travertine = toTextures(travertine(H), an);
   T.greyMarble = toTextures(veinedMarble(H, 0x8c8a87, 0xd6d3cf, 151, 0.55, 1.2), an);
   T.neroMarble = toTextures(veinedMarble(H, 0x232222, 0xbdb6ac, 161, 0.7, 1.2), an);

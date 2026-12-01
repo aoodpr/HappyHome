@@ -96,6 +96,7 @@ The build is a static site in `dist/`, with no server code and no external asset
 All third-party assets are CC0 (public domain); no attribution is required, but credit where due:
 
 - Furniture, lighting and plants: [Poly Haven](https://polyhaven.com/models) (CC0), optimised with gltf-transform.
+- Photo-scanned PBR textures (exterior render, plaster, concrete, blockwork, oak floor, walnut veneer, pavers, asphalt, sand, soil, gravel) and the sky HDRIs (Kloofendal 48d partly cloudy, Qwantani dusk 2): [Poly Haven](https://polyhaven.com/) (CC0), resized to 1024 px.
 - Construction worker characters: [Quaternius](https://quaternius.com/) "Ultimate Modular Men / Women" (CC0).
 
 ## Work log
@@ -104,4 +105,4 @@ See [WORKLOG.md](WORKLOG.md) for a record of every review and improvement pass.
 
 ## Tech
 
-[three.js](https://threejs.org/) · [N8AO](https://github.com/N8python/n8ao) · [Vite](https://vitejs.dev/). Textures and machines are procedural; furniture and workers are CC0 models (see credits).
+[three.js](https://threejs.org/) · [N8AO](https://github.com/N8python/n8ao) · [Vite](https://vitejs.dev/). Surfaces use CC0 photo-scanned textures with a few procedural ones (marbles, travertine, stone cladding); machines are procedural; furniture and workers are CC0 models (see credits).
