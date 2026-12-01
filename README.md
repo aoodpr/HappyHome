@@ -95,7 +95,7 @@ The build is a static site in `dist/`, with no server code and no external asset
 
 All third-party assets are CC0 (public domain); no attribution is required, but credit where due:
 
-- Furniture, lighting and plants: [Poly Haven](https://polyhaven.com/models) (CC0), optimised with gltf-transform.
+- Furniture, lighting, plants, lounge chairs, side tables and the photo-scanned backdrop tree (island_tree_01, high quality only): [Poly Haven](https://polyhaven.com/models) (CC0), optimised with gltf-transform.
 - Photo-scanned PBR textures (exterior render, plaster, concrete, blockwork, oak floor, walnut veneer, pavers, asphalt, sand, soil, gravel) and the sky HDRIs (Kloofendal 48d partly cloudy, Qwantani dusk 2): [Poly Haven](https://polyhaven.com/) (CC0), resized to 1024 px.
 - Construction worker characters: [Quaternius](https://quaternius.com/) "Ultimate Modular Men / Women" (CC0).
 

@@ -106,7 +106,7 @@ export function buildSite(ctx) {
   // Existing boundary walls shared with neighbours (sides + back)
   const [lx] = toScene(-25, 0), [rx] = toScene(PLOT.x1, 0);
   const [, bz] = toScene(0, -150), [, fz] = toScene(0, 21290);
-  const bWallMat = M.render;
+  const bWallMat = M.texturePaint; // rendered + painted (Jotun 1964), like the house
   const bwall = (x0, z0, x1, z1) => {
     const m = box(Math.abs(x1 - x0) || 0.2, 2.4, Math.abs(z1 - z0) || 0.2, bWallMat, (x0 + x1) / 2, 0, (z0 + z1) / 2);
     m.userData.solid = true;
@@ -336,7 +336,11 @@ export function buildSite(ctx) {
     leaf.userData.dynamic = true;
     gate.add(leaf);
     ctx.doors = ctx.doors || [];
-    ctx.doors.push({ type: 'hinge', obj: leaf, prop: 'rotY', closed: 0, open: 1.35, k: 0, isOpen: false, anchor: gate });
+    // reach / prompt anchor at the middle of the gate opening (the gate group itself sits at the origin)
+    const gateAnchor = new THREE.Object3D();
+    gateAnchor.position.set((g0 + g1) / 2, 0, fz);
+    gate.add(gateAnchor);
+    ctx.doors.push({ type: 'hinge', obj: leaf, prop: 'rotY', closed: 0, open: 1.35, k: 0, isOpen: false, anchor: gateAnchor });
     add(gate, { in: [13.8, 13.9], anim: 'rise' });
 
     // Palms

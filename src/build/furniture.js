@@ -21,7 +21,7 @@ const MODELS = [
   'armchair_01', 'chandelier_01', 'coffeetable_01', 'ottoman_01', 'sofa_01', 'sofa_02', 'sofa_03',
   'coffee_table_round_01', 'dining_chair_02', 'modern_arm_chair_01', 'modern_ceiling_lamp_01',
   'modern_coffee_table_01', 'modern_wooden_cabinet', 'outdoor_table_chair_set_01', 'potted_plant_01',
-  'potted_plant_02', 'potted_plant_04', 'ceramic_vase_01',
+  'potted_plant_02', 'potted_plant_04', 'ceramic_vase_01', 'mid_century_lounge_chair', 'side_table_01',
 ];
 
 // item helpers -----------------------------------------------------------
@@ -36,14 +36,14 @@ const LAYOUTS = {
     F(() => PR.rugStyled(3.0, 2.4, 'cream'), 4660, 2700),
     F(() => PR.shelving(3.0, 2.7), 4660, 420, 0),
     F(() => PR.officeDesk(), 4660, 1950, 0),
-    F(PR.tubChair, 4050, 3250, 180),
-    F(PR.tubChair, 5300, 3250, 180),
-    F(() => PR.marbleTable(0.6, 0.6, 0.5), 4660, 3650),
+    G('mid_century_lounge_chair', 3950, 3300, 180),
+    G('mid_century_lounge_chair', 5370, 3300, 180),
+    F(() => PR.marbleTable(0.5, 0.5, 0.5), 4660, 4150),
     // TV + media unit on the south wall under the split AC (owner's mark-up)
     G('modern_wooden_cabinet', 4300, 5250, 180, { sx: 0.8 }),
     F(() => PR.tvWall(1.4), 4300, 5460, 180, { h: 1.25 }),
     F(() => PR.artwork(1.2, 1.5, 3), 2197, 2900, 90, { h: 1.5 }),
-    G('potted_plant_01', 6750, 5000, 0),
+    G('potted_plant_01', 2550, 5100, 0), // clear of the office door swing
   ],
   // MAJLIS (pages 5–7): cream curved sofas + long taupe sofa, caramel cushions,
   // white-marble / brass coffee tables, brass ring chandelier, cream floral rug
@@ -57,18 +57,19 @@ const LAYOUTS = {
     F(() => PR.marbleTable(0.9, 0.7, 0.45), 4600, 15800),
     G('ceramic_vase_01', 4400, 14650, 0, { h: 0.38 }),
     F(() => PR.ringChandelier(0.65), 4600, 15200, 0, { ceiling: true }),
-    G('potted_plant_01', 2500, 17800, 0),
+    G('potted_plant_01', 5600, 17850, 0),
     G('potted_plant_02', 6800, 12650, 0),
   ],
   // DINING (page 4): white marble table, brown leather chairs, globe pendant cluster, grey rug
   'gf-dining': [
-    F(() => PR.rugStyled(3.6, 2.6, 'grey'), 9400, 3800),
-    F(() => PR.diningTable(2.6, 1.1), 9400, 3800),
-    ...[-850, 0, 850].flatMap((dx) => [G('dining_chair_02', 9400 + dx, 3030, 0, { tint: 0x7a4a30 }), G('dining_chair_02', 9400 + dx, 4570, 180, { tint: 0x7a4a30 })]),
-    G('dining_chair_02', 7880, 3800, 90, { tint: 0x7a4a30 }),
-    G('dining_chair_02', 10920, 3800, -90, { tint: 0x7a4a30 }),
-    F(() => PR.globePendants(6, 1.4), 9400, 3800, 0, { ceiling: true }),
-    G('potted_plant_04', 9700, 3800, 0, { h: 0.77 }),
+    // smaller table (owner): 1.8 × 0.95, two chairs a side + one at the west end; the east end stays
+    // clear so you can walk from the hall to the kitchen slider (SD4)
+    F(() => PR.rugStyled(2.8, 2.3, 'grey'), 9000, 3550),
+    F(() => PR.diningTable(1.8, 0.95), 9000, 3550),
+    ...[-450, 450].flatMap((dx) => [G('dining_chair_02', 9000 + dx, 2880, 0, { tint: 0x7a4a30 }), G('dining_chair_02', 9000 + dx, 4220, 180, { tint: 0x7a4a30 })]),
+    G('dining_chair_02', 7820, 3550, 90, { tint: 0x7a4a30 }),
+    F(() => PR.globePendants(4, 1.0), 9000, 3550, 0, { ceiling: true }),
+    G('potted_plant_04', 9000, 3550, 0, { h: 0.77 }),
   ],
   'gf-hall': [
     G('potted_plant_01', 9750, 5700, 0), // corner, clear of the garden slider (SD1)
@@ -78,13 +79,13 @@ const LAYOUTS = {
   'gf-living': [
     F(() => PR.rugStyled(4.2, 3.2, 'cream'), 11300, 11950),
     F(() => PR.modernSofa(3.2, { pillows: 4 }), 11300, 10150, 0),
-    F(PR.tubChair, 9650, 12200, 90),
-    F(PR.tubChair, 12950, 12200, -90),
+    G('mid_century_lounge_chair', 9650, 12200, 90),
+    G('mid_century_lounge_chair', 12950, 12200, -90),
     F(() => PR.marbleTable(1.4, 0.85), 11300, 11950),
     G('potted_plant_04', 11200, 11950, 0, { h: 0.38 }),
     F(() => PR.linearFireplace(1.8), 11300, 14800, 180),
     F(() => PR.tvWall(1.9), 11300, 14940, 180, { h: 1.3 }),
-    G('potted_plant_01', 13450, 9700, 0),
+    G('potted_plant_01', 13300, 9850, 0),
     F(() => PR.artwork(1.6, 1.0, 0), 7390, 12500, 90, { h: 1.6 }),
   ],
   'gf-kitchen': [
@@ -97,14 +98,15 @@ const LAYOUTS = {
   ],
   'gf-store': [F(() => PR.wardrobe(1.6, 2.2, 0.45), 10430, 455, 0)],
   'gf-outdoorSeating': [
-    G('outdoor_table_chair_set_01', 11100, 7000, 0),
-    G('potted_plant_02', 10600, 5800, 0), // corner — keeps the garden slider (SD1) clear
+    // the covered strip is only 1.45 m wide: plant in the corner, path from the hall slider kept clear
+    G('potted_plant_02', 10600, 5800, 0),
   ],
   'gf-garden': [
+    G('outdoor_table_chair_set_01', 14300, 6600, 0), // on the lawn, clear of the walk-through
     G('potted_plant_01', 15400, 5750, 0),
     G('potted_plant_02', 12050, 8850, 0),
   ],
-  'gf-wash': [F(() => PR.wardrobe(1.9, 2.4, 0.5), 5900, 7235, 180)], // storage cabinet instead of basin + mirror (owner)
+  'gf-wash': [F(() => PR.wardrobe(1.5, 2.4, 0.5), 6250, 7215, 180)], // storage cabinet instead of basin + mirror (owner)
   'gf-wash2': [F(() => PR.vanity(1.3, true), 6920, 11100, -90)],
   'gf-garage': [F(() => car('carWhite'), 11300, 18200, 0), F(() => car('carRed'), 14200, 18300, 180)],
 
@@ -116,7 +118,7 @@ const LAYOUTS = {
     F(() => PR.nightstand(), 5740, 460, 0),
     G('modern_wooden_cabinet', 3800, 5190, 180),
     F(() => PR.tvWall(1.4), 3800, 5465, 180, { h: 1.1 }),
-    F(() => PR.tubChair('beige'), 2750, 4700, 45),
+    G('mid_century_lounge_chair', 2850, 3600, 90),
     G('potted_plant_02', 6800, 650, 0),
   ],
   'ff-masterBedroom2': [
@@ -125,20 +127,19 @@ const LAYOUTS = {
     F(() => PR.nightstand(), 2397, 15360, 90),
     F(() => PR.nightstand(), 2397, 18040, 90),
     F(() => PR.dressingTable(), 6945, 15300, -90),
-    F(() => PR.tubChair('beige'), 5350, 18450, 90),
-    F(() => PR.tubChair('beige'), 6650, 18450, -90),
-    F(() => PR.sideTable(), 6000, 18500),
-    G('potted_plant_01', 2550, 19000, 0),
+    // one reading chair + side table, leaving a 0.8 m path past the foot of the bed
+    G('mid_century_lounge_chair', 6500, 18450, -90),
+    G('side_table_01', 5650, 18650, 0),
+    G('potted_plant_01', 2550, 13350, 0),
   ],
   'ff-masterBedroom3': [
     F(() => PR.rugStyled(3.0, 2.2, 'cream'), 11300, 2650),
     F(() => PR.bed({ duvet: 'duvetBlue' }), 11300, 1270, 0),
     F(() => PR.nightstand(), 9960, 460, 0),
     F(() => PR.nightstand(), 12640, 460, 0),
-    G('modern_wooden_cabinet', 10750, 4940, 180),
-    F(() => PR.tvWall(1.4), 10750, 5195, 180, { h: 1.1 }),
-    F(() => PR.tubChair('beige'), 13050, 4300, -135),
-    G('potted_plant_02', 13250, 2600, 0),
+    G('modern_wooden_cabinet', 11700, 4940, 180),
+    F(() => PR.tvWall(1.4), 11700, 5195, 180, { h: 1.1 }),
+    G('mid_century_lounge_chair', 13050, 4100, -90),
   ],
   'ff-masterBedroom4': [
     F(() => PR.rugStyled(3.2, 2.4, 'cream'), 12900, 18100),
@@ -147,9 +148,9 @@ const LAYOUTS = {
     F(() => PR.nightstand(), 15520, 19440, -90),
     G('modern_wooden_cabinet', 9995, 18100, 90),
     F(() => PR.tvWall(1.6), 9745, 18100, 90, { h: 1.1 }),
-    F(() => PR.tubChair('beige'), 11000, 20350, 135),
-    F(() => PR.tubChair('beige'), 12500, 20350, -135),
-    F(() => PR.sideTable(), 11750, 20600),
+    G('mid_century_lounge_chair', 10700, 20350, 135),
+    G('mid_century_lounge_chair', 12800, 20350, -135),
+    G('side_table_01', 11750, 20600, 0),
     G('ottoman_01', 13250, 18100, 90, { tint: 0xbba78d }),
     G('potted_plant_01', 15400, 20850, 0),
   ],
@@ -163,18 +164,18 @@ const LAYOUTS = {
     F(() => withLamp(PR.sideTable()), 11200, 5800),
     G('ottoman_01', 9900, 7900, 90, { tint: 0x8c7a68 }),
     // TV wall (south)
-    G('modern_wooden_cabinet', 10000, 12150, 180, { sx: 0.9 }),
-    F(() => PR.tvWall(1.9), 10000, 12330, 180, { h: 1.15 }),
-    G('potted_plant_01', 11300, 10050, 0),
+    G('modern_wooden_cabinet', 9850, 12150, 180, { sx: 0.9 }),
+    F(() => PR.tvWall(1.9), 9850, 12330, 180, { h: 1.15 }),
+    G('potted_plant_01', 11300, 10100, 0),
     // coffee corner on the east wall beyond the window
-    F(() => PR.coffeeCorner(1.8), 11345, 11300, -90),
-    G('potted_plant_02', 7650, 12100, 0),
+    F(() => PR.coffeeCorner(1.8), 11345, 11450, -90),
+    G('potted_plant_02', 7780, 11950, 0),
   ],
-  'ff-lobby': [G('potted_plant_01', 9100, 2450, 0), G('potted_plant_02', 7600, 2450, 0)],
+  'ff-lobby': [G('potted_plant_01', 9000, 2600, 0), G('potted_plant_02', 7720, 2600, 0)],
   'ff-lobby2': [
     G('modern_wooden_cabinet', 9323, 14000, -90, { sx: 0.6 }),
     G('ceramic_vase_01', 9323, 13700, 0, { h: 0.68 }),
-    G('potted_plant_02', 7650, 15950, 0),
+    G('potted_plant_02', 7780, 15850, 0),
   ],
   'ff-laundry': [
     F(() => PR.washer(), 7640, 17100, 90),
@@ -185,10 +186,10 @@ const LAYOUTS = {
   'ff-dress2': [F(() => PR.wardrobe(2.3), 5960, 10700, 0), F(() => PR.wardrobe(1.3), 6850, 11800, -90)],
   'ff-dress3': [F(() => PR.wardrobe(1.7), 14850, 540, 0), F(() => PR.wardrobe(1.0), 15440, 1550, -90)],
   'ff-dress4': [
-    F(() => PR.wardrobe(2.4), 10045, 13771, 90),
-    F(() => PR.wardrobe(2.1), 11150, 14707, 180),
-    F(() => PR.wardrobe(1.7), 10950, 12835, 0),
-    G('ottoman_01', 12300, 13800, 0, { tint: 0xbba78d }),
+    F(() => PR.wardrobe(1.6), 10085, 13800, 90),
+    F(() => PR.wardrobe(1.6), 11220, 14680, 180),     // leaves the opening from the bedroom clear
+    F(() => PR.wardrobe(1.2), 11050, 12915, 0),       // clear of the bathroom door
+    G('ottoman_01', 11300, 13800, 0, { tint: 0xbba78d }),
   ],
 };
 
@@ -267,6 +268,28 @@ export function buildFurniture(ctx) {
     });
     return g.scene;
   }));
+  // High quality: swap the low-poly backdrop trees nearest the house for a photo-scanned tree
+  // (Poly Haven island_tree_01, ~235k tris — too heavy for iPad, so medium / low keep the light ones)
+  if (ctx.quality === 'high' && ctx.backTrees) {
+    loader.loadAsync('./models/island_tree_01.glb').then((gl) => {
+      gl.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = true; o.receiveShadow = true;
+        const m = o.material;
+        if (m.transparent || m.alphaMode === 'BLEND' || /leaves/i.test(m.name)) { m.transparent = false; m.alphaTest = 0.45; m.depthWrite = true; }
+      });
+      const trees = ctx.backTrees.children.slice().sort((a, b) => a.position.length() - b.position.length());
+      trees.forEach((t, i) => {
+        const c = gl.scene.clone(true);
+        if (i >= 6) c.traverse((o) => { o.castShadow = false; }); // far ones: no shadow pass
+        c.scale.setScalar(1.15 + (i % 3) * 0.12);
+        c.rotation.y = i * 1.9;
+        t.clear();
+        t.add(c);
+      });
+    }).catch((e) => console.warn('tree model failed', e));
+  }
+
   ctx.furnitureReady = Promise.all(MODELS.map((n) => load(n).catch((e) => { console.warn('model failed', n, e); return null; })))
     .then(() => Promise.all(pending.map(async (p) => {
       const src = await load(p.name).catch(() => null);

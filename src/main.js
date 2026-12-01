@@ -59,7 +59,7 @@ async function init() {
   const TL = new Timeline();
   const plasterMat = M.plaster.clone();
   plasterMat.userData = { ...M.plaster.userData };
-  const ctx = { TL, M, root, solids: [], walkables: [], plasterMat, lighting: new Lighting() };
+  const ctx = { TL, M, root, solids: [], walkables: [], plasterMat, lighting: new Lighting(), quality: state.quality };
   buildSite(ctx);
   buildStructure(ctx);
   buildWalls(ctx);
@@ -356,7 +356,7 @@ async function init() {
   // Expose a tiny API for debugging / automated screenshots.
   window.happyhome = {
     setT: (t) => { state.target = state.t = t; },
-    setCut, goTo: (v) => rig.goTo(v), setMode: (m) => rig.setMode(m), rig, state, scene, camera, renderer, crew, baker, doors: ctx.doors, interact: ctx.interact, lighting: ctx.lighting, lift: ctx.lift, electrical: ctx.electricalCounts, toggleDoor: (i) => { const d = ctx.doors[i]; d.isOpen = !d.isOpen; }, rooms: ROOMS, toScene, LEVEL,
+    ctx, setCut, goTo: (v) => rig.goTo(v), setMode: (m) => rig.setMode(m), rig, state, scene, camera, renderer, crew, baker, doors: ctx.doors, interact: ctx.interact, lighting: ctx.lighting, lift: ctx.lift, electrical: ctx.electricalCounts, toggleDoor: (i) => { const d = ctx.doors[i]; d.isOpen = !d.isOpen; }, rooms: ROOMS, toScene, LEVEL,
     pick: (nx, ny) => {
       const rc = new THREE.Raycaster();
       rc.layers.enableAll();
@@ -372,7 +372,8 @@ async function init() {
   /* ---------- interactive doors, light switches, sockets ---------- */
   const doors = ctx.doors || [];
   const tmpV = new THREE.Vector3(), fwd = new THREE.Vector3();
-  const doorTargets = doors.map((d) => ({ kind: 'door', door: d, get on() { return d.isOpen; }, toggle() { d.isOpen = !d.isOpen; } }));
+  // double doors (entrance) move both leaves together
+  const doorTargets = doors.map((d) => ({ kind: 'door', door: d, get on() { return d.isOpen; }, toggle() { const v = !d.isOpen; for (const o of doors) if (o === d || (d.pair && o.pair === d.pair)) o.isOpen = v; } }));
   doors.forEach((d, i) => d.obj.traverse((o) => { o.userData.interact = doorTargets[i]; }));
   const fittings = ctx.interact || [];
   const fittingMeshes = [];
@@ -406,6 +407,7 @@ async function init() {
     if (t.kind === 'lift') return t.label[state.lang] || t.label.en;
     return `${S.rooms[t.room] || t.room} · ${S.circuits[t.circuit]} · ${t.on ? S.on : S.off}`;
   };
+  window.__reach = () => { const t = targetInReach(); return t && (t.kind === 'door' ? { kind: 'door', idx: doors.indexOf(t.door), on: t.on } : { kind: t.kind }); };
   const doorBtn = $('doorBtn');
   let reach = null;
   const act = (t) => { if (t) t.toggle(); };

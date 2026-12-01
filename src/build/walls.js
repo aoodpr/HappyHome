@@ -530,7 +530,7 @@ export function buildWalls(ctx) {
           leaf.userData.dynamic = true;
           ctx.solids.push(leaf);
           grp.add(leaf);
-          ctx.doors.push({ type: 'hinge', obj: leaf, prop: 'rotY', closed: 0, open: leaf.rotation.y, k: 1, isOpen: true, anchor: grp });
+          ctx.doors.push({ type: 'hinge', obj: leaf, prop: 'rotY', closed: 0, open: leaf.rotation.y, k: 1, isOpen: true, anchor: grp, pair: main ? grp : null });
         }
       }
       if (!ext && !main) {

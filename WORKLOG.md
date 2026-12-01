@@ -597,3 +597,31 @@ on-screen approximations; a physical sample is the reference.
   - High preset ready in ~3 s.
   - Exterior and interior renders, day and dusk.
 - **Size:** about 17 MB of assets added to the Pages site.
+
+#### 32. Entrance gate / door, full walk + overlap audit, more realistic models
+- **Entrance:**
+  - The street gate's reach anchor sat at the scene origin, so it could never be opened: it now sits at the gate.
+  - The two leaves of the main door D1 open and close together; they are paired, so pressing E once moves both.
+  - Tested: from the pavement, E opens the gate and you walk through to D1.
+- **Audit tool** (scratchpad `audit.js`):
+  - Builds a 0.1 m occupancy grid per floor at body radius 0.28 m and flood-fills it from the hall (GF) and the lobby (FF).
+  - Lists furniture overlapping other furniture, walls or door-swing areas.
+  - Before: kitchen, store and outdoor seating unreachable, 12 overlaps, 8 items in walls, 2 in door swings (incl. the plant behind the office door).
+- **Fixes:**
+  - Dining table 2.6 × 1.1 → 1.8 × 0.95, five chairs, shifted so the walk from the hall to the kitchen slider is clear.
+  - Outdoor table set moved onto the lawn (the covered strip is only 1.45 m wide).
+  - Office chairs and table respaced; office plant out of the door swing.
+  - Majlis, living, lobby and family plants off the walls and doors.
+  - Wash cabinet narrowed to fit.
+  - Bedroom chairs / side tables respaced. The double bedroom now has one reading chair so the path past the bed foot stays open.
+  - Boy-bedroom TV unit out of the door swing; its plant removed (it blocked the way to the dressing).
+  - Master dressing wardrobes rearranged so neither the bathroom door nor the opening from the bedroom is blocked.
+  - Family-living coffee corner and TV unit separated.
+- **After:** 0 overlaps, 0 in walls, 0 in door swings. Every room is 100 % reachable, except a small corner behind a dining chair.
+- **Realism:**
+  - Procedural tub chairs → Poly Haven mid-century lounge chairs; side tables → Poly Haven side_table_01.
+  - On High, the backdrop trees become the photo-scanned island_tree_01 (leaves alpha-tested; only the six nearest cast shadows). Medium / low keep the light trees.
+  - Boundary walls painted Jotun 1964 like the house.
+- **Checks:**
+  - Console sweep: no errors.
+  - Walk tests: gate → D1; the stairs up to +4.70.
