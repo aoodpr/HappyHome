@@ -563,8 +563,15 @@ export function buildWalls(ctx) {
       grp.traverse((m) => { if (m.isMesh) m.castShadow = false; });
       TL.add(grp, { in: ext || main || isLift ? [11.8, 11.95] : stagger(Math.random() * 10 | 0, 10, 12.55, 12.7), anim: 'rise' });
     } else if (op.kind === 'shutter') {
-      const panel = box(w, h - 0.35, 0.06, M.shutter, 0, 0, (side || 1) * (t / 2 - 0.03));
+      // roller shutter: the curtain hangs from the roller box (pivot at its top) and rolls up by
+      // scaling towards it — opened / closed in walk mode like a door
+      const ph = h - 0.35;
+      const panel = box(w, ph, 0.06, M.shutter, 0, 0, 0);
+      panel.geometry.translate(0, -ph, 0);
+      panel.position.set(0, ph, (side || 1) * (t / 2 - 0.03));
+      panel.userData.dynamic = true;
       grp.add(panel);
+      ctx.doors.push({ type: 'roll', obj: panel, prop: 'scaleY', closed: 1, open: 0.03, k: 0, isOpen: false, anchor: grp, time: 4, reach: 3.6 });
       grp.add(box(w + 0.1, 0.35, 0.4, M.alu, 0, h - 0.35, (side || 1) * 0.12));
       grp.add(box(w, 0.04, 0.02, M.led, 0, h - 0.4, (side || 1) * 0.33));
       panel.userData.solid = true;

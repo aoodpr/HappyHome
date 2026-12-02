@@ -62,14 +62,15 @@ const LAYOUTS = {
   ],
   // DINING (page 4): white marble table, brown leather chairs, globe pendant cluster, grey rug
   'gf-dining': [
-    // smaller table (owner): 1.8 × 0.95, two chairs a side + one at the west end; the east end stays
-    // clear so you can walk from the hall to the kitchen slider (SD4)
-    F(() => PR.rugStyled(2.8, 2.3, 'grey'), 9000, 3550),
-    F(() => PR.diningTable(1.8, 0.95), 9000, 3550),
-    ...[-450, 450].flatMap((dx) => [G('dining_chair_02', 9000 + dx, 2880, 0, { tint: 0x7a4a30 }), G('dining_chair_02', 9000 + dx, 4220, 180, { tint: 0x7a4a30 })]),
-    G('dining_chair_02', 7820, 3550, 90, { tint: 0x7a4a30 }),
-    F(() => PR.globePendants(4, 1.0), 9000, 3550, 0, { ceiling: true }),
-    G('potted_plant_04', 9000, 3550, 0, { h: 0.77 }),
+    // owner: table moved left and towards the hall, right-hand chair removed, so there is a clear
+    // walk up the right side and along the north wall to the lift landing door
+    F(() => PR.rugStyled(2.6, 2.2, 'grey'), 8500, 4000),
+    F(() => PR.diningTable(1.8, 0.95), 8500, 4000),
+    G('dining_chair_02', 8050, 3330, 0, { tint: 0x7a4a30 }),
+    G('dining_chair_02', 8950, 3330, 0, { tint: 0x7a4a30 }),
+    G('dining_chair_02', 8050, 4670, 180, { tint: 0x7a4a30 }),
+    F(() => PR.globePendants(4, 1.0), 8500, 4000, 0, { ceiling: true }),
+    G('potted_plant_04', 8500, 4000, 0, { h: 0.77 }),
   ],
   'gf-hall': [
     G('potted_plant_01', 9750, 5700, 0), // corner, clear of the garden slider (SD1)
@@ -337,14 +338,19 @@ function car(key) {
     [xr + 0.14, 0.3], [xr, 0.46], [xr + 0.02, c.belt + 0.1], [xf - c.hood - 0.08, c.belt + 0.06],
     [xf - 0.3, 0.97], [xf - 0.05, 0.86], [xf, 0.56], [xf - 0.12, 0.3],
   ];
-  const ext = (pts, width, b, m) => {
+  const wb = L * 0.58, axF = wb / 2 + 0.05, axR = -wb / 2 + 0.05, ra = r0 + 0.06; // wheelbase / axles / arch radius
+  const ext = (pts, width, b, m, arches = false) => {
     const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+    if (arches) { // bottom edge (front → rear) with wheel-arch cut-outs so the tyres show
+      sh.lineTo(axF + ra, 0.3); sh.lineTo(axF + ra, r0); sh.absarc(axF, r0, ra, 0, Math.PI, false); sh.lineTo(axF - ra, 0.3);
+      sh.lineTo(axR + ra, 0.3); sh.lineTo(axR + ra, r0); sh.absarc(axR, r0, ra, 0, Math.PI, false); sh.lineTo(axR - ra, 0.3);
+    }
     const geo = new THREE.ExtrudeGeometry(sh, { depth: width - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.8, bevelSegments: 5, curveSegments: 4 });
     geo.translate(0, 0, -(width - 2 * b) / 2);
     geo.rotateY(-Math.PI / 2); // length → +z, width → x
     const o = new THREE.Mesh(geo, m); g.add(o); return o;
   };
-  ext(P, W, 0.11, paint);
+  ext(P, W, 0.11, paint, true);
   // glass cabin, narrower than the body (tumblehome), sloping windscreen and tailgate glass
   const roofF = xf - c.hood - c.roofF + 0.3, roofR = xr + c.roofR + 0.2;
   const cw = W - 0.26;
@@ -363,11 +369,10 @@ function car(key) {
   pillar(xr + 0.75, xr + 0.75 - 0.1, 0.12);
   // lower black cladding + sills
   const add = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
-  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.04, 0.16, L * 0.62), black, sx * (W / 2 - 0.005), 0.4, 0);
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.04, 0.12, (axF - ra) - (axR + ra) - 0.06), black, sx * (W / 2 - 0.005), 0.36, (axF + axR) / 2); // sill cladding between the arches
   add(new THREE.BoxGeometry(W - 0.15, 0.16, 0.06), black, 0, 0.37, xr + 0.02);
   add(new THREE.BoxGeometry(W - 0.2, 0.14, 0.06), black, 0, 0.36, xf - 0.06);
   // wheels with arches
-  const wb = L * 0.58, axF = wb / 2 + 0.05, axR = -wb / 2 + 0.05;
   for (const z of [axF, axR]) for (const sx of [-1, 1]) {
     const w = new THREE.Group();
     const t = new THREE.Mesh(new THREE.CylinderGeometry(r0, r0, 0.25, 32), tyre); t.rotation.z = Math.PI / 2; w.add(t);
@@ -401,7 +406,18 @@ function car(key) {
     add(new THREE.BoxGeometry(0.04, 0.05, L * 0.5), chrome, sx * (W / 2 - 0.18), H + 0.03, -0.1);                       // roof rails
   }
   add(new THREE.BoxGeometry(0.52, 0.12, 0.01), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.6 }), 0, 0.62, xr - 0.005); // plate
+  // underbody (exhaust / floor pan) and a lower front lip, so you don't see daylight under the car
+  add(new THREE.BoxGeometry(W - 0.5, 0.14, L - 0.6), black, 0, 0.17, 0);
+  add(new THREE.BoxGeometry(W - 0.3, 0.1, 0.25), black, 0, 0.22, xf - 0.25);
+  add(new THREE.BoxGeometry(W - 0.3, 0.1, 0.25), black, 0, 0.24, xr + 0.25);
+  // soft contact shadow on the floor (ambient occlusion under the car)
+  const sh = document.createElement('canvas'); sh.width = 64; sh.height = 128;
+  const cx = sh.getContext('2d'); cx.fillStyle = '#000'; cx.fillRect(0, 0, 64, 128); cx.filter = 'blur(9px)'; cx.fillStyle = '#fff'; cx.fillRect(12, 14, 40, 100); // alpha map: white = shadow
+  const shadowTex = new THREE.CanvasTexture(sh);
+  const ao = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.6, L + 0.6), new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: shadowTex, transparent: true, opacity: 0.7, depthWrite: false }));
+  ao.rotation.x = -Math.PI / 2; ao.position.y = 0.004; ao.renderOrder = -1; g.add(ao);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  ao.castShadow = false; ao.receiveShadow = false;
   g.position.y = 0.45 - LEVEL.gf; // stand on the garage tiles (+0.45) — the holder sits at the house FFL
   return g;
 }

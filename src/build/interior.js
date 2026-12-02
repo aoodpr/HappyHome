@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { LEVEL, ROOMS, SLAB_RF, SLAB_T, SLAB_UR, STAIR, WALLS_GF, WALLS_FF } from '../data/building.js';
 import { box, cyl, rectBox, slabMesh, rng, toScene, tube } from './helpers.js';
 import { stagger } from '../core/timeline.js';
+import { worldUV } from '../core/textures.js';
 import { floorMaterialFor, ownsCeilingLights } from './style.js';
 import * as PR from './props.js';
 
@@ -213,6 +214,19 @@ export function buildInterior(ctx) {
     const t = rectBox(x0 - 40, y0 - 40, x1 + 40, y1 + 40, 0.425, 0.025, id === 'gf-garage' ? M.garageTile : M.greyMarble, { cast: false });
     add(t, { in: [12.0, 12.35], anim: 'rise' });
     ctx.walkables.push(t);
+  }
+  // driveway apron: a sloped paved ramp from the garage tiles (+0.45) down across the pavement (+0.15)
+  {
+    const [x0] = toScene(9758, 0), [x1] = toScene(15750, 0), [, z0] = toScene(0, 21291), [, z1] = toScene(0, 22900);
+    const w = x1 - x0, run = z1 - z0, rise = 0.45 - 0.15;
+    const geo = new THREE.BoxGeometry(w, 0.06, Math.hypot(run, rise));
+    worldUV(geo, M.pavers.userData.tile || 2);
+    const ramp = new THREE.Mesh(geo, M.pavers);
+    ramp.position.set((x0 + x1) / 2, (0.45 + 0.15) / 2 - 0.03, (z0 + z1) / 2);
+    ramp.rotation.x = Math.atan2(rise, run);
+    ramp.receiveShadow = true;
+    add(ramp, { in: [13.6, 13.8], anim: 'show' });
+    ctx.walkables.push(ramp);
   }
   const ceilRooms = ROOMS.filter((rm) => !['stair', 'lift', 'garden'].includes(rm.key));
   ceilRooms.forEach((rm, i) => {

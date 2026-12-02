@@ -388,12 +388,12 @@ async function init() {
     const hit = centreRay.intersectObjects(fittingMeshes, false).find((h) => isShown(h.object));
     if (hit) return hit.object.userData.interact;
     camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-    let best = null, bestD = 2.2;
+    let best = null, bestD = Infinity;
     doors.forEach((d, i) => {
       if (!isShown(d.anchor)) return;
       d.anchor.getWorldPosition(tmpV); tmpV.y += 1.0;
       const dist = tmpV.distanceTo(camera.position);
-      if (dist > bestD || Math.abs(tmpV.y - camera.position.y) > 1.6) return;
+      if (dist > (d.reach || 2.2) || dist > bestD || Math.abs(tmpV.y - camera.position.y) > 1.6) return;
       tmpV.sub(camera.position).setY(0).normalize();
       if (tmpV.dot(fwd) < 0.35) return;
       best = doorTargets[i]; bestD = dist;
@@ -432,10 +432,13 @@ async function init() {
     for (const d of doors) {
       const target = d.isOpen ? 1 : 0;
       if (d.k === target) continue;
-      d.k = target > d.k ? Math.min(1, d.k + dt / 0.8) : Math.max(0, d.k - dt / 0.8);
+      const tt = d.time || 0.8; // seconds for a full open / close (the roller shutter is slower)
+      d.k = target > d.k ? Math.min(1, d.k + dt / tt) : Math.max(0, d.k - dt / tt);
       const e = d.k * d.k * (3 - 2 * d.k);
       const v = d.closed + (d.open - d.closed) * e;
-      if (d.prop === 'rotY') d.obj.rotation.y = v; else d.obj.position.x = v;
+      if (d.prop === 'rotY') d.obj.rotation.y = v;
+      else if (d.prop === 'scaleY') d.obj.scale.y = Math.max(0.001, v);
+      else d.obj.position.x = v;
     }
     if (rig.mode === 'walk') {
       reach = targetInReach();

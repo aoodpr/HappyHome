@@ -643,3 +643,15 @@ on-screen approximations; a physical sample is the reference.
   - Each has a bevelled lower body, a narrower glass cabin with a painted roof and pillars, and clear-coat paint.
   - Also twin-spoke alloys, arch cladding, slim LED lamps, grille (wing / V-motion), roof rails, mirrors.
 - **Follow-up:** the larger SUVs closed the walk from the porch into the garage. Cars respaced (grey 11520, red 14150); the audit now opens all doors and sliders first. Result: every room, garage and garden reachable, 0 overlaps.
+
+#### 34. Working garage shutter, dining path to the lift, driveway ramp, car wheels
+- **Garage roller shutter:**
+  - It opens and closes like a door: E / tap / click, from the street or from inside. Prompt reach is 3.6 m (6 m wide door).
+  - The curtain rolls up into its box (scaled from the top), taking 4 s. It is a solid while closed.
+  - Doors now carry their own `time` / `reach`.
+- **Dining (owner):** the table moved left and towards the hall (8500, 4000), and the right-hand chair is removed (3 chairs). A clear strip runs up the right side and along the north wall to the lift landing door; the walk map confirms every cell in front of the door is reachable.
+- **Driveway apron:** a sloped paved ramp from the garage tiles (+0.45) down across the pavement (+0.15), so the raised garage floor no longer shows a soil edge to the street.
+- **Cars:**
+  - Wheel-arch cut-outs in the body profile, so the tyres and alloys show (the body sides used to hide them).
+  - Sill cladding only between the arches.
+  - Black underbody and lips, plus a soft contact shadow, so they no longer look like they float.
