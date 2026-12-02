@@ -625,3 +625,20 @@ on-screen approximations; a physical sample is the reference.
 - **Checks:**
   - Console sweep: no errors.
   - Walk tests: gate → D1; the stairs up to +4.70.
+
+#### 33. Porch ceiling, sockets on walls, garage / entrance tiles, SUVs
+- **Porch ceiling:** the dark strips were two things.
+  - Z-fighting between the block core and its plaster skin on opening soffits and jambs. The plaster skin is now 15 mm lower and 30 mm longer, so it covers.
+  - The bare slab between the porch ceiling and the outdoor soffit, and under the cornice. The soffit now runs out to the cornice and over the porch, with a fascia closing the +3.80 → +4.03 step.
+- **Front yard:** the septic access covers (dark squares) are removed.
+- **Sockets / switches:**
+  - Outside walls used the cladding offset (210 mm) on both faces, so inside sockets floated about 20 cm off the wall. The offset is now chosen by face: inside 15 mm plaster, outside 185 mm render skin.
+  - At build time every plate is ray-seated on the real finished surface behind it: plaster, 9 mm tiles, 30 mm feature panels, kitchen splashbacks.
+  - Plates that would float, or sit behind a planter or joinery, are dropped (11).
+  - Measured: 139 / 139 flush, 0 floating, 0 buried.
+- **Garage + entrance porch:** 600 × 1200 grey porcelain (garage) and grey marble (porch) on the slab (+0.425 → +0.45).
+- **Cars:**
+  - Before: they stood 22 cm into the slab. Now they sit on the tiles.
+  - Rebuilt as SUVs: grey Mazda CX-9-like (5.07 × 1.97 × 1.75 m) and red Nissan X-Trail-like (4.68 × 1.84 × 1.72 m).
+  - Each has a bevelled lower body, a narrower glass cabin with a painted roof and pillars, and clear-coat paint.
+  - Also twin-spoke alloys, arch cladding, slim LED lamps, grille (wing / V-motion), roof rails, mirrors.

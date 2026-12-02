@@ -82,12 +82,7 @@ export function buildInterior(ctx) {
     const tank = new THREE.Group();
     tank.add(rectBox(3200, 19000, 6800, 20900, -1.6, 1.75, M.concrete));
     add(tank, { in: [9.5, 9.8], anim: 'rise' });
-    const covers = new THREE.Group();
-    for (const x of [3800, 5000, 6200]) {
-      const [sx, sz] = toScene(x, 19950);
-      covers.add(box(0.6, 0.03, 0.6, M.darkSteel, sx, 0.2, sz));
-    }
-    add(covers, { in: [13.5, 13.55], anim: 'show' });
+    // (access covers are flush under the paving — owner asked not to show the dark squares)
   }
   // Roof AC condensing units
   {
@@ -211,6 +206,14 @@ export function buildInterior(ctx) {
     add(fin, { in: stagger(i, finRooms.length, 12.0, 12.35), anim: 'rise' });
     ctx.walkables.push(fin);
   });
+  // Garage + entrance porch: grey porcelain tiles on the slab (owner); cars stand on them
+  for (const id of ['gf-garage', 'gf-entrance']) {
+    const rm = ROOMS.find((r) => r.id === id);
+    const [x0, y0, x1, y1] = rm.rect;
+    const t = rectBox(x0 - 40, y0 - 40, x1 + 40, y1 + 40, 0.425, 0.025, id === 'gf-garage' ? M.garageTile : M.greyMarble, { cast: false });
+    add(t, { in: [12.0, 12.35], anim: 'rise' });
+    ctx.walkables.push(t);
+  }
   const ceilRooms = ROOMS.filter((rm) => !['stair', 'lift', 'garden'].includes(rm.key));
   ceilRooms.forEach((rm, i) => {
     const [x0, y0, x1, y1] = rm.rect;
@@ -234,11 +237,12 @@ export function buildInterior(ctx) {
   {
     const SOFFIT = LEVEL.ffSSL - 0.6; // flush with the underside of the perimeter beams
     const g = new THREE.Group();
-    const rects = [[1967, 18392, 9558, 19500]]; // the porch already has its own gypsum ceiling + spots
-    for (const [x0, y0, x1, y1] of rects) {
-      g.add(rectBox(x0, y0, x1, y1, SOFFIT - 0.025, 0.025, M.coolRoof, { cast: false }));
-      g.add(rectBox(x0, y1 - 60, x1, y1, SOFFIT - 0.07, 0.07, M.trimStone, { cast: false })); // edge band
-    }
+    // front overhang, run out to the cornice so no slab edge shows; over the porch it starts at the
+    // porch ceiling, and a fascia closes the step between the porch ceiling (+3.80) and the soffit
+    const rects = [[1967, 18392, 9558, 19560], [7360, 18292, 9558, 18392]];
+    for (const [x0, y0, x1, y1] of rects) g.add(rectBox(x0, y0, x1, y1, SOFFIT - 0.025, 0.025, M.coolRoof, { cast: false }));
+    g.add(rectBox(1967, 19500, 9558, 19560, SOFFIT - 0.07, 0.07, M.trimStone, { cast: false })); // edge band
+    g.add(rectBox(7360, 18300, 9558, 18332, LEVEL.gf + 3.28, SOFFIT - (LEVEL.gf + 3.28), M.coolRoof, { cast: false })); // fascia
     const spot = (x, y) => g.add(cyl(0.045, 0.008, M.led, ...(() => { const [sx, sz] = toScene(x, y); return [sx, SOFFIT - 0.03, sz]; })(), 12, { cast: false }));
     for (let x = 2500; x <= 9200; x += 1200) spot(x, 18950);
     add(g, { in: [12.3, 12.45], anim: 'show' });

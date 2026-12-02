@@ -108,6 +108,7 @@ export function createMaterials(T) {
     kerb: std({ color: 0xbdbab4, roughness: 0.9 }),
     lineWhite: std({ color: 0xf0f0f0, roughness: 0.8 }),
     wallTile: tex(T.wallTiles, { roughness: 0.18 }),
+    garageTile: tex(T.wallTiles, { color: 0x8f8d89, roughness: 0.55 }), // 600×1200 grey porcelain, matt
     travertine: tex(T.travertine, { roughness: 0.42 }),
     travertineFloor: tex(T.travertine, { roughness: 0.38, color: 0xfff1da }),
     greyMarble: tex(T.greyMarble, { roughness: 0.16, color: 0xfff6ea }),
@@ -126,7 +127,7 @@ export function createMaterials(T) {
   const tiles = {
     concrete: 2.5, blinding: 2.5, blocks: 2, plaster: 2.5, render: 2.5, paint: 2, stone: 2.4, texturePaint: 2, trimStone: 2,
     marble: 1.2, porcelain: 1.2, wood: 1.8, soil: 3, soilDark: 3, sand: 3, gravel: 1.5, grass: 3, pavers: 2,
-    asphalt: 4, plywood: 2.44, wallTile: 1.2, travertine: 1.2, travertineFloor: 1.2, greyMarble: 1.2, neroMarble: 1.2, creamMarble: 1.2, lightOak: 2, walnut: 1.6, greige: 2, linenPanel: 2, navyPanel: 2, rebar: 1.2, doorWood: 1.6, woodAlu: 1.6, doorVeneer: 1.6, shutter: 1, gypsum: 2, coolRoof: 2,
+    asphalt: 4, plywood: 2.44, wallTile: 1.2, garageTile: 1.2, travertine: 1.2, travertineFloor: 1.2, greyMarble: 1.2, neroMarble: 1.2, creamMarble: 1.2, lightOak: 2, walnut: 1.6, greige: 2, linenPanel: 2, navyPanel: 2, rebar: 1.2, doorWood: 1.6, woodAlu: 1.6, doorVeneer: 1.6, shutter: 1, gypsum: 2, coolRoof: 2,
   };
   for (const [k, v] of Object.entries(tiles)) M[k].userData.tile = v;
   M.fluted = flutedWalnut(T.wood.map);

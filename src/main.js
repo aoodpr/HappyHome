@@ -356,7 +356,7 @@ async function init() {
   // Expose a tiny API for debugging / automated screenshots.
   window.happyhome = {
     setT: (t) => { state.target = state.t = t; },
-    ctx, setCut, goTo: (v) => rig.goTo(v), setMode: (m) => rig.setMode(m), rig, state, scene, camera, renderer, crew, baker, doors: ctx.doors, interact: ctx.interact, lighting: ctx.lighting, lift: ctx.lift, electrical: ctx.electricalCounts, toggleDoor: (i) => { const d = ctx.doors[i]; d.isOpen = !d.isOpen; }, rooms: ROOMS, toScene, LEVEL,
+    THREE, ctx, setCut, goTo: (v) => rig.goTo(v), setMode: (m) => rig.setMode(m), rig, state, scene, camera, renderer, crew, baker, doors: ctx.doors, interact: ctx.interact, lighting: ctx.lighting, lift: ctx.lift, electrical: ctx.electricalCounts, toggleDoor: (i) => { const d = ctx.doors[i]; d.isOpen = !d.isOpen; }, rooms: ROOMS, toScene, LEVEL,
     pick: (nx, ny) => {
       const rc = new THREE.Raycaster();
       rc.layers.enableAll();

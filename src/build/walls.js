@@ -243,7 +243,10 @@ export function buildWalls(ctx) {
       core.userData.solid = true;
       ctx.solids.push(core);
 
-      const pl = box(len, h, t + 0.03, o.parapet ? M.texturePaint : plasterMat, (u0 + u1) / 2, y0, 0, { cast: false });
+      // plaster skin: a touch longer and, over openings, a touch lower than the block core so its
+      // jamb and soffit faces cover the blockwork instead of z-fighting with it (dark strips)
+      const lip = y0 > 0.001 ? 0.015 : 0;
+      const pl = box(len + 0.03, h + lip, t + 0.03, o.parapet ? M.texturePaint : plasterMat, (u0 + u1) / 2, y0 - lip, 0, { cast: false });
       g.add(pl);
       TL.add(pl, { in: o.plasterWin, anim: 'rise' });
 

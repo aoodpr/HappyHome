@@ -107,6 +107,7 @@ export function buildElectrical(ctx) {
   }
 
   /* ---------------- helpers ---------------- */
+  const roomAt = (f, x, y) => ROOMS.find((r) => r.f === f && x >= r.rect[0] - 60 && x <= r.rect[2] + 60 && y >= r.rect[1] - 60 && y <= r.rect[3] + 60);
   const wallsOf = (f) => (f === 0 ? WALLS_GF : WALLS_FF);
   /** Nearest wall face to a plan point: { pos [x,y] on the face, normal [nx,ny] pointing at the point, wall, along } */
   const snap = (f, x, y, extOnly = false) => {
@@ -131,10 +132,11 @@ export function buildElectrical(ctx) {
     let nx = x - cx, ny = y - cy;
     const nl = Math.hypot(nx, ny);
     if (nl < 1) { nx = -(w.b[1] - w.a[1]) / len; ny = (w.b[0] - w.a[0]) / len; } else { nx /= nl; ny /= nl; }
-    const off = w.t / 2 + (w.ext ? 210 : 18); // external walls are clad on the outside
+    // finished face: 15 mm plaster inside; outside, the cladding / render skin sits 185 mm off the centre line
+    const outside = w.ext && !roomAt(f, cx + nx * 400, cy + ny * 400);
+    const off = outside ? Math.max(w.t / 2, 135) + 50 : w.t / 2 + 15;
     return { pos: [cx + nx * off, cy + ny * off], normal: [nx, ny], w, along };
   };
-  const roomAt = (f, x, y) => ROOMS.find((r) => r.f === f && x >= r.rect[0] - 60 && x <= r.rect[2] + 60 && y >= r.rect[1] - 60 && y <= r.rect[3] + 60);
   const place = (obj, f, pos, normal, h) => {
     const [sx, sz] = toScene(pos[0], pos[1]);
     obj.position.set(sx, FFL[f] + h, sz);
@@ -170,7 +172,7 @@ export function buildElectrical(ctx) {
     return { g, rocker, led };
   };
 
-  let nSock = 0;
+  let nSock = 0, nDropped = 0;
   for (const [fk, f] of [['gf', 0], ['ff', 1]]) {
     for (const kind of ['socket', 'data', 'outdoor']) {
       for (const [x, y] of ELEC[fk][kind] || []) {
@@ -232,7 +234,41 @@ export function buildElectrical(ctx) {
     place(g, rm.f, spot.pos, spot.normal, 1.2);
     nSw++;
   }
-  ctx.electricalCounts = { sockets: nSock, switches: nSw };
+  seatOnWalls();
+  ctx.electricalCounts = { sockets: nSock, switches: nSw, dropped: nDropped };
+
+  /**
+   * Seat every plate on the real finished surface behind it (plaster, tiles, feature panels, cladding):
+   * ray from 30 cm in front back towards the wall over the permanent geometry only. A plate that would
+   * float, or that ends up behind something deeper than a wall finish (planter, shrub, joinery), goes.
+   */
+  function seatOnWalls() {
+    root.updateMatrixWorld(true);
+    const temporary = new Set(TL.items.filter((it) => it.out).map((it) => it.obj));
+    const skip = (o) => { for (let q = o; q && q !== root; q = q.parent) { if (q === group || temporary.has(q) || /^(crew|people|machines|backgroundTrees|neighbours)/.test(q.name || '')) return true;
+      // loose furniture can be hidden with the Furniture toggle; only fitted kitchens / laundry count as surfaces (splashbacks)
+      if (/^furniture:/.test(q.name || '') && !/kitchen|laundry/.test(q.name)) return true; } return false; };
+    const targets = [];
+    root.traverse((o) => { if (o.isMesh && !o.material?.transparent && !skip(o)) targets.push(o); });
+    const rc = new THREE.Raycaster();
+    const pos = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Quaternion();
+    for (const g of group.children.slice()) {
+      g.getWorldPosition(pos); g.getWorldQuaternion(q);
+      n.set(0, 0, 1).applyQuaternion(q);
+      rc.set(pos.clone().addScaledVector(n, 0.3), n.clone().negate());
+      rc.far = 0.6;
+      const hit = rc.intersectObjects(targets, false)[0];
+      const shift = hit ? 0.3 - hit.distance : null;     // + = surface is in front of the plate's back
+      if (hit === undefined || shift < -0.12 || shift > 0.045) {
+        group.remove(g);
+        nDropped++;
+        const i = ctx.interact.findIndex((t) => t.meshes?.some((m) => m.parent === g || m === g));
+        if (i >= 0) ctx.interact.splice(i, 1);
+        continue;
+      }
+      g.position.addScaledVector(n, shift + 0.001);
+    }
+  }
   group.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.userData.dynamic = true; } });
   TL.add(group, { in: [12.6, 12.7], anim: 'show' });
 
@@ -251,7 +287,7 @@ export function buildElectrical(ctx) {
       const hi = Math.min(hor ? x1 : y1, Math.max(hor ? w.a[0] : w.a[1], hor ? w.b[0] : w.b[1]));
       if (hi - lo < 300) continue;
       const nrm = hor ? [0, Math.sign(cy - c)] : [Math.sign(cx - c), 0];
-      const face = (s) => (hor ? [s, c + nrm[1] * (w.t / 2 + 18)] : [c + nrm[0] * (w.t / 2 + 18), s]);
+      const face = (s) => (hor ? [s, c + nrm[1] * (w.t / 2 + 15)] : [c + nrm[0] * (w.t / 2 + 15), s]);
       for (const o of w.o || []) {
         if (!['door', 'slide', 'gap'].includes(o[4])) continue;
         const a = Math.min(o[0], o[1]), b = Math.max(o[0], o[1]);
