@@ -62,15 +62,16 @@ const LAYOUTS = {
   ],
   // DINING (page 4): white marble table, brown leather chairs, globe pendant cluster, grey rug
   'gf-dining': [
-    // owner: table moved left and towards the hall, right-hand chair removed, so there is a clear
-    // walk up the right side and along the north wall to the lift landing door
-    F(() => PR.rugStyled(2.6, 2.2, 'grey'), 8500, 4000),
-    F(() => PR.diningTable(1.8, 0.95), 8500, 4000),
-    G('dining_chair_02', 8050, 3330, 0, { tint: 0x7a4a30 }),
-    G('dining_chair_02', 8950, 3330, 0, { tint: 0x7a4a30 }),
-    G('dining_chair_02', 8050, 4670, 180, { tint: 0x7a4a30 }),
-    F(() => PR.globePendants(4, 1.0), 8500, 4000, 0, { ceiling: true }),
-    G('potted_plant_04', 8500, 4000, 0, { h: 0.77 }),
+    // owner: table on the right (east) half, so the lift landing door on the left is clear from the
+    // hall; 0.95 m kept free at the east end for the kitchen slider
+    F(() => PR.rugStyled(2.6, 2.2, 'grey'), 9700, 4000),
+    F(() => PR.diningTable(1.8, 0.95), 9700, 4000),
+    G('dining_chair_02', 9250, 3330, 0, { tint: 0x7a4a30 }),
+    G('dining_chair_02', 10150, 3330, 0, { tint: 0x7a4a30 }),
+    G('dining_chair_02', 9250, 4670, 180, { tint: 0x7a4a30 }),
+    G('dining_chair_02', 10150, 4670, 180, { tint: 0x7a4a30 }),
+    F(() => PR.globePendants(4, 1.0), 9700, 4000, 0, { ceiling: true }),
+    G('potted_plant_04', 9700, 4000, 0, { h: 0.77 }),
   ],
   'gf-hall': [
     G('potted_plant_01', 9750, 5700, 0), // corner, clear of the garden slider (SD1)

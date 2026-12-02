@@ -259,7 +259,7 @@ export const ROOMS = [
   { id: 'gf-lift', f: 0, key: 'lift', rect: [7360, 230, 9360, 1950], floor: 'none' },
   { id: 'gf-store', f: 0, key: 'store', rect: [9558, 230, 11555, 2090], floor: 'wet' },
   { id: 'gf-kitchen', f: 0, key: 'kitchen', rect: [11755, 230, 15750, 5190], floor: 'wet', furn: 'kitchen' },
-  { id: 'gf-dining', f: 0, key: 'dining', rect: [7360, 2290, 11555, 5300], floor: 'marble', furn: 'dining' },
+  { id: 'gf-dining', f: 0, key: 'dining', rect: [7360, 2150, 11555, 5300], floor: 'marble', furn: 'dining' }, // north edge = lift-wall face (feature panels sit on it)
   { id: 'gf-hall', f: 0, key: 'hall', rect: [7360, 5300, 10050, 9350], floor: 'marble' },
   { id: 'gf-outdoorSeating', f: 0, key: 'outdoorSeating', rect: [10250, 5400, 11700, 9150], floor: 'none', furn: 'outdoor' },
   { id: 'gf-garden', f: 0, key: 'garden', rect: [11700, 5400, 15750, 9150], floor: 'none', furn: 'garden' },

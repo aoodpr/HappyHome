@@ -458,6 +458,18 @@ export function buildWalls(ctx) {
 
   function fillOpening(g, op, t, side, ext, o) {
     const w = op.u1 - op.u0, h = op.head - op.sill, cx = (op.u0 + op.u1) / 2;
+    // marble threshold through the wall thickness under every floor-level opening (otherwise the
+    // bare slab shows between the room finishes); open-air gaps on outside walls sit at the
+    // garage / porch tile level (+0.45), everything else at the room's finished floor
+    if (op.sill < 0.001 && ['door', 'gap', 'slide', 'shutter'].includes(op.kind) && op.mark !== 'LIFT' && (o.floorKey === 'gf' || o.floorKey === 'ff')) {
+      const fflOff = o.ffl - o.base;
+      const top = ext && (op.kind === 'gap' || op.kind === 'shutter') ? 0.45 - o.base : fflOff;
+      const th = box(w + 0.02, 0.06, t + 0.08, M.greyMarble, cx, top - 0.06, 0, { cast: false });
+      g.add(th);
+      TL.add(th, { in: [12.0, 12.35], anim: 'rise' });
+      th.userData.walkable = true;
+      ctx.walkables.push(th);
+    }
     if (op.kind === 'gap' || op.kind === 'void' || op.kind === 'band') return;
     const grp = new THREE.Group();
     grp.position.set(cx, op.sill, 0);

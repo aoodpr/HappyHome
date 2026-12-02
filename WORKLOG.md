@@ -655,3 +655,13 @@ on-screen approximations; a physical sample is the reference.
   - Wheel-arch cut-outs in the body profile, so the tyres and alloys show (the body sides used to hide them).
   - Sill cladding only between the arches.
   - Black underbody and lips, plus a soft contact shadow, so they no longer look like they float.
+
+#### 35. Door thresholds, entrance lobby, lift button, dining right, no boxed stack
+- **Thresholds:** a grey-marble threshold through the wall thickness under every floor-level door, opening, slider and the garage shutter.
+  - The bare slab used to show between the room finishes.
+  - Openings on outside walls (porch ↔ garage, shutter) sit at tile level +0.45.
+- **Inner entrance lobby** (between D1 and the living room; not a named room on the plan): grey-marble floor, plus gypsum ceiling with two downlights.
+- **Lift call button:** the dining room's north edge was at y 2290, but the lift-wall face is at 2150. So the nero feature panels floated 14 cm off the wall and hid the call button. The room edge now follows the wall face, and the panels and button sit on it.
+- **Dining (owner):** the table moved to the right (9700, 4000) with 4 chairs. The lift door on the left is clear from the hall, with 0.95 m kept at the east end for the kitchen slider.
+- **Wet rooms:** the boxed drainage stack (a 26 cm "column" floor to ceiling) is removed; the stack is chased into the wall.
+- **Checks:** audit clean; 139 sockets flush; console sweep: no errors.

@@ -66,8 +66,7 @@ export function buildInterior(ctx) {
     const [cx, cz] = toScene(x1 - 150, y1 - 150);
     const stack = cyl(0.055, (rm.f === 0 ? LEVEL.rfSSL : LEVEL.rfSSL) - ffl + 0.4, M.pipeDrain, cx, ffl - 0.4, cz, 10);
     add(stack, { in: stagger(i, wet.length, 9.4, 9.8), anim: 'rise', out: [10.3, 10.31], outAnim: 'show' });
-    const boxing = box(0.26, LEVEL.rfSSL - SLAB_T - ffl + 0.01, 0.26, M.paint, cx, ffl, cz);
-    add(boxing, { in: [10.3, 10.4], anim: 'rise' });
+    // (the stack is chased into the wall at plastering — owner: no boxed column in the wet rooms)
   });
   // AC ducts under the slabs (hidden later by gypsum ceilings)
   const ducted = ROOMS.filter((rm) => ['majlis', 'living', 'dining', 'familyLiving', 'bed'].includes(rm.furn));
@@ -207,6 +206,18 @@ export function buildInterior(ctx) {
     add(fin, { in: stagger(i, finRooms.length, 12.0, 12.35), anim: 'rise' });
     ctx.walkables.push(fin);
   });
+  // Inner entrance lobby between the main door (D1) and the living room — not a named room on the
+  // plan, so it needs its own grey-marble floor and gypsum ceiling with downlights
+  {
+    const [x0, y0, x1, y1] = [7360, 14992, 9558, 16200];
+    const f = rectBox(x0, y0 - 40, x1, y1 + 40, LEVEL.gf - 0.075, 0.075, M.greyMarble, { cast: false });
+    add(f, { in: [12.0, 12.35], anim: 'rise' });
+    ctx.walkables.push(f);
+    add(rectBox(x0 - 40, y0, x1 + 40, y1 + 40, LEVEL.gf + CEIL[0], 0.03, M.gypsum, { cast: false }), { in: [12.3, 12.5], anim: 'show' });
+    const sp = new THREE.Group();
+    for (const [x, y] of [[7900, 15600], [9000, 15600]]) { const [sx, sz] = toScene(x, y); sp.add(cyl(0.05, 0.01, M.led, sx, LEVEL.gf + CEIL[0] - 0.005, sz, 10, { cast: false })); }
+    add(sp, { in: [12.48, 12.5], anim: 'show' });
+  }
   // Garage + entrance porch: grey porcelain tiles on the slab (owner); cars stand on them
   for (const id of ['gf-garage', 'gf-entrance']) {
     const rm = ROOMS.find((r) => r.id === id);
