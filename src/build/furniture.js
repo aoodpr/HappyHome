@@ -108,7 +108,8 @@ const LAYOUTS = {
   ],
   'gf-wash': [F(() => PR.wardrobe(1.5, 2.4, 0.5), 6250, 7215, 180)], // storage cabinet instead of basin + mirror (owner)
   'gf-wash2': [F(() => PR.vanity(1.3, true), 6920, 11100, -90)],
-  'gf-garage': [F(() => car('carGrey'), 11300, 18200, 0), F(() => car('carRed'), 14200, 18300, 180)],
+  // spaced so you can walk in from the porch past the grey car, and between the two
+  'gf-garage': [F(() => car('carGrey'), 11520, 18200, 0), F(() => car('carRed'), 14150, 18300, 180)],
 
   /* ---------------- first floor ----------------- */
   'ff-masterBedroom': [

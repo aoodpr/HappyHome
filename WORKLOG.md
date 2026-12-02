@@ -642,3 +642,4 @@ on-screen approximations; a physical sample is the reference.
   - Rebuilt as SUVs: grey Mazda CX-9-like (5.07 × 1.97 × 1.75 m) and red Nissan X-Trail-like (4.68 × 1.84 × 1.72 m).
   - Each has a bevelled lower body, a narrower glass cabin with a painted roof and pillars, and clear-coat paint.
   - Also twin-spoke alloys, arch cladding, slim LED lamps, grille (wing / V-motion), roof rails, mirrors.
+- **Follow-up:** the larger SUVs closed the walk from the porch into the garage. Cars respaced (grey 11520, red 14150); the audit now opens all doors and sliders first. Result: every room, garage and garden reachable, 0 overlaps.
